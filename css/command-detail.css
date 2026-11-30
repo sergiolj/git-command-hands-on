@@ -1,0 +1,241 @@
+/* Painel de detalhes: fica abaixo da lista de comandos do assunto central. */
+.command-detail {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-raised);
+}
+
+.command-detail__body {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+
+.command-detail__header {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.command-detail__top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.command-detail__group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.command-detail__group-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--lane-node);
+}
+
+.command-detail__close {
+  display: none; /* sem uso neste layout: o painel não é mais uma folha sobreposta */
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+  background: transparent;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.command-detail__name {
+  font-family: var(--font-code);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.command-detail__summary {
+  color: var(--color-ink);
+}
+
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-self: start;
+  padding: 0.15rem var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+.risk-badge--safe { color: var(--color-risk-safe); }
+.risk-badge--caution { color: var(--color-risk-caution); }
+.risk-badge--rewrites-history { color: var(--color-risk-rewrites-history); }
+.risk-badge--discards-work { color: var(--color-risk-discards-work); }
+
+.detail-section {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.detail-section__title {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+/* Bloco de código com botão de copiar. */
+.code-block {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.code-block__content {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  overflow-x: auto;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-code-ink);
+  background: var(--color-code-background);
+  border-radius: var(--radius-medium);
+}
+
+.code-block__copy {
+  order: -1;
+  justify-self: end;
+  padding: 0.1rem var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+  background: transparent;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.code-block__copy:hover {
+  border-color: var(--color-ink-muted);
+}
+
+/* Situações de uso e palavras-chave. */
+.usage-situation-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.usage-situation {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-medium);
+}
+
+.usage-situation__title {
+  font-weight: 600;
+}
+
+.usage-situation__explanation {
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+.keyword-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keyword-tag {
+  padding: 0 var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-small);
+}
+
+/* Exemplos. */
+.example-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.example {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.example__description {
+  font-size: var(--text-sm);
+}
+
+/* Aviso de risco. */
+.detail-warning {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  background: var(--color-warning-surface);
+  border: 1px solid var(--color-warning-line);
+  border-radius: var(--radius-medium);
+}
+
+.detail-warning__title {
+  font-weight: 600;
+}
+
+/* Comandos relacionados. */
+.related-command-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.related-command {
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+  color: var(--lane-ink);
+  background: var(--lane-fill);
+  border: 1px solid var(--lane-border);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.related-command:hover {
+  border-color: var(--lane-node);
+}
+
+/* Comando ainda sem conteúdo detalhado no protótipo. */
+.detail-placeholder {
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+  border: 1px dashed var(--color-line);
+  border-radius: var(--radius-medium);
+}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Roda de Comandos Git</title>
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <meta name="description" content="Guia de comandos Git navegável por um menu em arco de assuntos.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/arc-menu.css">
+  <link rel="stylesheet" href="css/situation-finder.css">
+  <link rel="stylesheet" href="css/group-command-list.css">
+  <link rel="stylesheet" href="css/command-detail.css">
+</head>
+<body>
+  <div class="app-shell">
+    <nav class="arc-menu" id="arc-menu" aria-label="Assuntos">
+      <svg class="arc-menu__track" id="arc-menu-track" aria-hidden="true"></svg>
+      <p class="arc-menu__hint arc-menu__hint--previous" aria-hidden="true">mais assuntos acima</p>
+      <ul class="arc-menu__items" id="arc-menu-items"></ul>
+      <p class="arc-menu__hint arc-menu__hint--next" aria-hidden="true">mais assuntos abaixo</p>
+    </nav>
+
+    <main class="content-column">
+      <header class="page-intro">
+        <div class="page-intro__brand">
+          <span class="page-intro__logo" aria-hidden="true"></span>
+          <span class="page-intro__eyebrow">Guia de Git · rascunho do menu em arco</span>
+        </div>
+        <h1 class="page-intro__title">Roda de Comandos Git</h1>
+
+        <section class="situation-finder" aria-labelledby="situation-finder-title">
+          <h2 class="visually-hidden" id="situation-finder-title">Buscar por situação</h2>
+          <form class="situation-finder__form" id="situation-search-form" role="search">
+            <label class="situation-finder__label" for="situation-search-input">O que aconteceu?</label>
+            <div class="situation-finder__field">
+              <input
+                class="situation-finder__input"
+                id="situation-search-input"
+                name="situation-query"
+                type="search"
+                autocomplete="off"
+                placeholder="ex.: commitei arquivo errado, push rejeitado, perdi uma branch">
+              <button class="situation-finder__submit" type="submit">Buscar</button>
+            </div>
+          </form>
+          <div class="situation-finder__suggestions">
+            <p class="situation-finder__suggestions-label">Situações comuns</p>
+            <ul class="situation-list" id="situation-list"></ul>
+          </div>
+        </section>
+        <div class="active-situation" id="active-situation" hidden></div>
+      </header>
+
+      <section class="group-command-list" id="group-command-list" aria-live="polite">
+        <header class="group-command-list__header" id="group-command-list-header"></header>
+        <ul class="group-command-list__commands" id="group-command-list-commands"></ul>
+        <ul class="risk-legend" id="risk-legend" aria-label="Legenda de risco"></ul>
+      </section>
+
+      <aside class="command-detail" id="command-detail" aria-label="Como usar o comando"></aside>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

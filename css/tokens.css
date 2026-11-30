@@ -1,0 +1,148 @@
+/*
+ * Design tokens.
+ * Layout: um "tronco" vertical liga os 12 assuntos (como um grafo de commits);
+ * cada assunto abre uma faixa de comandos, e o painel de detalhes fica fixo à direita.
+ */
+:root {
+  /* Superfícies e texto */
+  --color-page: hsl(216 33% 97%);
+  --color-surface: hsl(0 0% 100%);
+  --color-surface-sunken: hsl(216 30% 93%);
+  --color-ink: hsl(222 35% 14%);
+  --color-ink-muted: hsl(220 14% 40%);
+  --color-line: hsl(218 20% 86%);
+
+  /* Identidade */
+  --color-trunk: hsl(10 78% 52%);
+  --color-trunk-ink: hsl(0 0% 100%);
+  --color-focus: hsl(222 80% 52%);
+
+  /* Código */
+  --color-code-background: hsl(222 32% 15%);
+  --color-code-ink: hsl(210 40% 92%);
+  --color-code-comment: hsl(218 16% 62%);
+
+  /* Níveis de risco (semânticos, independentes do acento) */
+  --color-risk-safe: hsl(150 55% 34%);
+  --color-risk-caution: hsl(36 92% 42%);
+  --color-risk-rewrites-history: hsl(276 55% 50%);
+  --color-risk-discards-work: hsl(355 72% 48%);
+  --color-warning-surface: hsl(36 100% 95%);
+  --color-warning-line: hsl(36 80% 70%);
+
+  /* Faixas de assunto: cada grupo define só o --lane-hue */
+  --lane-saturation: 68%;
+  --lane-fill-lightness: 95%;
+  --lane-border-lightness: 80%;
+  --lane-node-lightness: 48%;
+  --lane-ink-lightness: 26%;
+
+  /* Tipografia */
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.55rem;
+  --text-2xl: clamp(1.9rem, 4vw + 0.6rem, 2.8rem);
+
+  /* Espaçamento e forma */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius-small: 6px;
+  --radius-medium: 10px;
+  --radius-large: 16px;
+
+  --shadow-raised: 0 1px 2px hsl(222 30% 20% / 0.06), 0 8px 24px hsl(222 30% 20% / 0.08);
+
+  --detail-panel-width: 26rem;
+  --group-navigation-height: 3.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-page: hsl(222 28% 9%);
+    --color-surface: hsl(222 24% 13%);
+    --color-surface-sunken: hsl(222 26% 11%);
+    --color-ink: hsl(216 30% 92%);
+    --color-ink-muted: hsl(218 14% 66%);
+    --color-line: hsl(222 18% 24%);
+    --color-trunk: hsl(12 85% 60%);
+    --color-trunk-ink: hsl(222 28% 9%);
+    --color-focus: hsl(218 90% 68%);
+    --color-code-background: hsl(222 32% 6%);
+    --color-code-ink: hsl(210 40% 90%);
+    --color-code-comment: hsl(218 14% 58%);
+    --color-risk-safe: hsl(150 50% 52%);
+    --color-risk-caution: hsl(40 90% 58%);
+    --color-risk-rewrites-history: hsl(276 70% 72%);
+    --color-risk-discards-work: hsl(355 85% 66%);
+    --color-warning-surface: hsl(36 40% 14%);
+    --color-warning-line: hsl(36 50% 34%);
+    --lane-saturation: 45%;
+    --lane-fill-lightness: 17%;
+    --lane-border-lightness: 32%;
+    --lane-node-lightness: 62%;
+    --lane-ink-lightness: 86%;
+    --shadow-raised: 0 1px 2px hsl(0 0% 0% / 0.3), 0 8px 24px hsl(0 0% 0% / 0.35);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-page: hsl(222 28% 9%);
+  --color-surface: hsl(222 24% 13%);
+  --color-surface-sunken: hsl(222 26% 11%);
+  --color-ink: hsl(216 30% 92%);
+  --color-ink-muted: hsl(218 14% 66%);
+  --color-line: hsl(222 18% 24%);
+  --color-trunk: hsl(12 85% 60%);
+  --color-trunk-ink: hsl(222 28% 9%);
+  --color-focus: hsl(218 90% 68%);
+  --color-code-background: hsl(222 32% 6%);
+  --color-code-ink: hsl(210 40% 90%);
+  --color-code-comment: hsl(218 14% 58%);
+  --color-risk-safe: hsl(150 50% 52%);
+  --color-risk-caution: hsl(40 90% 58%);
+  --color-risk-rewrites-history: hsl(276 70% 72%);
+  --color-risk-discards-work: hsl(355 85% 66%);
+  --color-warning-surface: hsl(36 40% 14%);
+  --color-warning-line: hsl(36 50% 34%);
+  --lane-saturation: 45%;
+  --lane-fill-lightness: 17%;
+  --lane-border-lightness: 32%;
+  --lane-node-lightness: 62%;
+  --lane-ink-lightness: 86%;
+  --shadow-raised: 0 1px 2px hsl(0 0% 0% / 0.3), 0 8px 24px hsl(0 0% 0% / 0.35);
+  color-scheme: dark;
+}
+
+/* Matiz de cada assunto. Qualquer elemento com data-group herda as cores da faixa. */
+[data-group] {
+  --lane-fill: hsl(var(--lane-hue) var(--lane-saturation) var(--lane-fill-lightness));
+  --lane-border: hsl(var(--lane-hue) var(--lane-saturation) var(--lane-border-lightness));
+  --lane-node: hsl(var(--lane-hue) var(--lane-saturation) var(--lane-node-lightness));
+  --lane-ink: hsl(var(--lane-hue) var(--lane-saturation) var(--lane-ink-lightness));
+}
+
+[data-group="repository-setup"] { --lane-hue: 38; }
+[data-group="stage-and-commit"] { --lane-hue: 325; }
+[data-group="branch-management"] { --lane-hue: 130; }
+[data-group="merge-and-rebase"] { --lane-hue: 212; }
+[data-group="remote-operations"] { --lane-hue: 355; }
+[data-group="history-and-inspection"] { --lane-hue: 52; }
+[data-group="undo-and-recovery"] { --lane-hue: 295; }
+[data-group="stash-and-temporary-work"] { --lane-hue: 165; }
+[data-group="commit-management"] { --lane-hue: 238; }
+[data-group="advanced-git"] { --lane-hue: 18; }
+[data-group="large-files-and-filters"] { --lane-hue: 190; }
+[data-group="collaboration-and-cleanup"] { --lane-hue: 268; }

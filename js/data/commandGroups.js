@@ -1,0 +1,178 @@
+import { RISK_LEVELS } from './riskLevels.js';
+
+const { safe, caution, rewritesHistory, discardsWork } = RISK_LEVELS;
+
+/**
+ * Os 12 assuntos e seus comandos, na ordem em que aparecem no mapa.
+ * O `id` de cada grupo é usado na âncora da navegação e no atributo `data-group`.
+ */
+export const COMMAND_GROUPS = Object.freeze([
+  {
+    id: 'repository-setup',
+    title: 'Configuração do repositório',
+    purpose: 'Criar, clonar e conectar um projeto',
+    commands: [
+      { name: 'git init', summary: 'Cria um repositório Git vazio na pasta atual.', risk: safe },
+      { name: 'git clone', summary: 'Copia um repositório remoto, com todo o histórico, para sua máquina.', risk: safe },
+      { name: 'git config', summary: 'Define nome, e-mail, editor e outras preferências do Git.', risk: safe },
+      { name: 'git remote -v', summary: 'Lista os remotos configurados e suas URLs.', risk: safe },
+      { name: 'git remote add', summary: 'Conecta o repositório local a um remoto, como o GitHub.', risk: safe },
+      { name: 'git status', summary: 'Mostra a branch atual, o que mudou e o que está no stage.', risk: safe },
+      { name: 'git help', summary: 'Abre a documentação de qualquer comando.', risk: safe },
+    ],
+  },
+  {
+    id: 'stage-and-commit',
+    title: 'Preparar e registrar',
+    purpose: 'Escolher mudanças e gravá-las em um commit',
+    commands: [
+      { name: 'git add .', summary: 'Adiciona ao stage todas as mudanças da pasta atual.', risk: caution },
+      { name: 'git add <file>', summary: 'Adiciona ao stage apenas o arquivo indicado.', risk: safe },
+      { name: 'git commit -m', summary: 'Grava o conteúdo do stage em um novo commit com mensagem.', risk: safe },
+      { name: 'git commit -am', summary: 'Adiciona arquivos já rastreados e faz o commit em um passo.', risk: caution },
+      { name: 'git diff', summary: 'Mostra as mudanças que ainda não estão no stage.', risk: safe },
+      { name: 'git diff --staged', summary: 'Mostra exatamente o que vai entrar no próximo commit.', risk: safe },
+      { name: 'git restore --staged', summary: 'Tira um arquivo do stage sem perder a alteração.', risk: safe },
+    ],
+  },
+  {
+    id: 'branch-management',
+    title: 'Branches',
+    purpose: 'Criar, trocar e apagar linhas de trabalho',
+    commands: [
+      { name: 'git branch', summary: 'Lista as branches locais e marca a atual.', risk: safe },
+      { name: 'git branch <name>', summary: 'Cria uma branch sem mudar para ela.', risk: safe },
+      { name: 'git switch <branch>', summary: 'Muda para outra branch.', risk: safe },
+      { name: 'git switch -c <branch>', summary: 'Cria uma branch e já muda para ela.', risk: safe },
+      { name: 'git checkout <branch>', summary: 'Forma antiga de mudar de branch.', risk: safe },
+      { name: 'git branch -d', summary: 'Apaga uma branch local que já foi mesclada.', risk: caution },
+      { name: 'git branch -D', summary: 'Força a remoção de uma branch, mesmo com trabalho não mesclado.', risk: discardsWork },
+    ],
+  },
+  {
+    id: 'merge-and-rebase',
+    title: 'Mesclar e rebasear',
+    purpose: 'Juntar o trabalho de branches diferentes',
+    commands: [
+      { name: 'git merge <branch>', summary: 'Junta outra branch na atual, criando um commit de merge.', risk: safe },
+      { name: 'git merge --abort', summary: 'Cancela um merge com conflito e volta ao estado anterior.', risk: safe },
+      { name: 'git rebase <branch>', summary: 'Reaplica seus commits em cima de outra branch.', risk: rewritesHistory },
+      { name: 'git rebase -i', summary: 'Reordena, junta, edita ou apaga commits de forma interativa.', risk: rewritesHistory },
+      { name: 'git rebase --continue', summary: 'Segue com o rebase depois de resolver um conflito.', risk: caution },
+      { name: 'git rebase --abort', summary: 'Cancela o rebase e restaura a branch como estava.', risk: safe },
+      { name: 'git mergetool', summary: 'Abre uma ferramenta visual para resolver conflitos.', risk: safe },
+    ],
+  },
+  {
+    id: 'remote-operations',
+    title: 'Remoto',
+    purpose: 'Sincronizar com GitHub, GitLab e afins',
+    commands: [
+      { name: 'git fetch', summary: 'Baixa as novidades do remoto sem alterar seus arquivos.', risk: safe },
+      { name: 'git remote prune origin', summary: 'Remove referências a branches que já não existem no remoto.', risk: safe },
+      { name: 'git push --force-with-lease', summary: 'Sobrescreve o remoto, mas só se ninguém tiver enviado algo novo.', risk: rewritesHistory },
+      { name: 'git push -u origin', summary: 'Envia a branch e passa a rastreá-la no remoto.', risk: safe },
+      { name: 'git push', summary: 'Envia seus commits para o remoto.', risk: safe },
+      { name: 'git pull --rebase', summary: 'Traz o remoto e reaplica seus commits por cima, sem commit de merge.', risk: caution },
+      { name: 'git pull', summary: 'Baixa e mescla as mudanças do remoto na branch atual.', risk: caution },
+    ],
+  },
+  {
+    id: 'history-and-inspection',
+    title: 'Histórico e inspeção',
+    purpose: 'Entender o que mudou, quando e por quem',
+    commands: [
+      { name: 'git log', summary: 'Lista os commits da branch atual.', risk: safe },
+      { name: 'git log --oneline', summary: 'Lista os commits em uma linha cada.', risk: safe },
+      { name: 'git log --graph', summary: 'Desenha o histórico com as ramificações e merges.', risk: safe },
+      { name: 'git show', summary: 'Mostra o conteúdo e as mudanças de um commit.', risk: safe },
+      { name: 'git diff HEAD', summary: 'Compara a área de trabalho com o último commit.', risk: safe },
+      { name: 'git blame', summary: 'Mostra quem alterou cada linha de um arquivo, e em qual commit.', risk: safe },
+      { name: 'git shortlog', summary: 'Resume os commits agrupados por autor.', risk: safe },
+    ],
+  },
+  {
+    id: 'undo-and-recovery',
+    title: 'Desfazer e recuperar',
+    purpose: 'Voltar atrás e resgatar o que parecia perdido',
+    commands: [
+      { name: 'git restore <file>', summary: 'Descarta as alterações não commitadas de um arquivo.', risk: discardsWork },
+      { name: 'git revert <commit>', summary: 'Cria um commit que desfaz outro, sem reescrever o histórico.', risk: safe },
+      { name: 'git reset --soft', summary: 'Volta commits e mantém as mudanças no stage.', risk: rewritesHistory },
+      { name: 'git reset --mixed', summary: 'Volta commits e tira as mudanças do stage, mantendo os arquivos.', risk: rewritesHistory },
+      { name: 'git reset --hard', summary: 'Volta commits e apaga as mudanças locais.', risk: discardsWork },
+      { name: 'git reflog', summary: 'Mostra todo lugar por onde o HEAD passou. Serve para recuperar commits.', risk: safe },
+      { name: 'git checkout <commit> -- <file>', summary: 'Traz a versão de um arquivo de outro commit.', risk: caution },
+    ],
+  },
+  {
+    id: 'stash-and-temporary-work',
+    title: 'Guardar trabalho temporário',
+    purpose: 'Pausar mudanças sem commitar',
+    commands: [
+      { name: 'git stash', summary: 'Guarda as mudanças não commitadas e limpa a área de trabalho.', risk: safe },
+      { name: 'git stash push', summary: 'Guarda mudanças com mensagem ou só de alguns arquivos.', risk: safe },
+      { name: 'git stash list', summary: 'Lista tudo o que está guardado no stash.', risk: safe },
+      { name: 'git stash show', summary: 'Mostra o que um item do stash contém.', risk: safe },
+      { name: 'git stash pop', summary: 'Reaplica o último stash e o remove da lista.', risk: caution },
+      { name: 'git stash apply', summary: 'Reaplica um stash e mantém uma cópia na lista.', risk: safe },
+      { name: 'git stash drop', summary: 'Apaga um item do stash.', risk: discardsWork },
+    ],
+  },
+  {
+    id: 'commit-management',
+    title: 'Ajustar commits',
+    purpose: 'Corrigir, copiar e organizar commits',
+    commands: [
+      { name: 'git commit --amend', summary: 'Refaz o último commit: troca a mensagem e/ou inclui o que está no stage.', risk: rewritesHistory },
+      { name: 'git cherry-pick', summary: 'Copia um commit específico para a branch atual.', risk: caution },
+      { name: 'git rebase -i HEAD~N', summary: 'Edita os últimos N commits: juntar, reordenar, renomear.', risk: rewritesHistory },
+      { name: 'git merge --squash', summary: 'Junta as mudanças de uma branch em um único commit.', risk: caution },
+      { name: 'git tag', summary: 'Marca um commit com um nome, como uma versão.', risk: safe },
+      { name: 'git tag -a', summary: 'Cria uma tag anotada, com autor, data e mensagem.', risk: safe },
+      { name: 'git describe', summary: 'Descreve o commit atual a partir da tag mais próxima.', risk: safe },
+    ],
+  },
+  {
+    id: 'advanced-git',
+    title: 'Git avançado',
+    purpose: 'Investigar bugs e manter o repositório saudável',
+    commands: [
+      { name: 'git bisect', summary: 'Busca binária para achar o commit que introduziu um bug.', risk: safe },
+      { name: 'git worktree', summary: 'Abre outra branch em uma pasta separada, ao mesmo tempo.', risk: safe },
+      { name: 'git submodule', summary: 'Inclui outro repositório dentro do seu.', risk: caution },
+      { name: 'git clean -fd', summary: 'Apaga arquivos e pastas que o Git não rastreia.', risk: discardsWork },
+      { name: 'git grep', summary: 'Procura um texto nos arquivos rastreados.', risk: safe },
+      { name: 'git archive', summary: 'Gera um .zip ou .tar a partir de um commit.', risk: safe },
+      { name: 'git fsck', summary: 'Verifica a integridade do repositório e acha objetos perdidos.', risk: safe },
+    ],
+  },
+  {
+    id: 'large-files-and-filters',
+    title: 'Arquivos grandes e filtros',
+    purpose: 'Git LFS, ignore e diffs seletivos',
+    commands: [
+      { name: 'git lfs install', summary: 'Ativa o Git LFS para arquivos grandes neste computador.', risk: safe },
+      { name: 'git lfs track', summary: 'Define quais tipos de arquivo vão para o LFS.', risk: safe },
+      { name: 'git lfs ls-files', summary: 'Lista os arquivos gerenciados pelo LFS.', risk: safe },
+      { name: 'git lfs pull', summary: 'Baixa o conteúdo real dos arquivos LFS.', risk: safe },
+      { name: 'git lfs push', summary: 'Envia os arquivos LFS para o servidor.', risk: safe },
+      { name: 'git check-ignore', summary: 'Explica qual regra do .gitignore está ignorando um arquivo.', risk: safe },
+      { name: "git diff -- . ':(exclude)*.ipynb'", summary: 'Mostra o diff ignorando certos arquivos, como notebooks.', risk: safe },
+    ],
+  },
+  {
+    id: 'collaboration-and-cleanup',
+    title: 'Colaboração e limpeza',
+    purpose: 'Acompanhar branches do time e arrumar a casa',
+    commands: [
+      { name: 'git branch -vv', summary: 'Mostra cada branch, o remoto que ela segue e se está à frente ou atrás.', risk: safe },
+      { name: 'git remote show origin', summary: 'Detalha o remoto: branches, rastreamento e o que está desatualizado.', risk: safe },
+      { name: 'git branch --merged', summary: 'Lista as branches já mescladas, prontas para apagar.', risk: safe },
+      { name: 'git branch --no-merged', summary: 'Lista as branches com trabalho ainda não mesclado.', risk: safe },
+      { name: 'git push origin --delete', summary: 'Apaga uma branch no remoto.', risk: discardsWork },
+      { name: 'git fetch --prune', summary: 'Atualiza e remove referências a branches apagadas no remoto.', risk: safe },
+      { name: 'git gc', summary: 'Compacta o repositório e remove objetos inacessíveis.', risk: caution },
+    ],
+  },
+]);
