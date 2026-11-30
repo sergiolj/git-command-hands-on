@@ -39,10 +39,8 @@
   --lane-ink-lightness: 26%;
 
   /* Tons pastel do menu em arco */
-  --topic-circle-saturation: 70%;
-  --topic-circle-lightness: 80%;
   --topic-label-saturation: 75%;
-  --topic-label-lightness: 93%;
+  --topic-label-lightness: 86%;
 
   /* Tipografia */
   --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
@@ -101,12 +99,8 @@
     --lane-border-lightness: 32%;
     --lane-node-lightness: 62%;
     --lane-ink-lightness: 86%;
-  --topic-circle-saturation: 45%;
-  --topic-circle-lightness: 72%;
   --topic-label-saturation: 25%;
   --topic-label-lightness: 22%;
-    --topic-circle-saturation: 45%;
-    --topic-circle-lightness: 72%;
     --topic-label-saturation: 25%;
     --topic-label-lightness: 22%;
     --shadow-raised: 0 1px 2px hsl(0 0% 0% / 0.3), 0 8px 24px hsl(0 0% 0% / 0.35);
@@ -164,11 +158,7 @@
 [data-group="large-files-and-filters"] { --lane-hue: 190; }
 [data-group="collaboration-and-cleanup"] { --lane-hue: 268; }
 
-/*
- * Cores do menu em arco, em tons pastel derivados do matiz de cada assunto:
- * --topic-circle para o círculo e --topic-label, mais clara, para a etiqueta do nome.
- */
+/* Cor pastel do retângulo de cada assunto no menu em arco, derivada do matiz do assunto. */
 [data-group] {
-  --topic-circle: hsl(var(--lane-hue) var(--topic-circle-saturation) var(--topic-circle-lightness));
   --topic-label: hsl(var(--lane-hue) var(--topic-label-saturation) var(--topic-label-lightness));
 }

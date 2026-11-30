@@ -37,8 +37,7 @@ export class ArcMenu {
       .map((group) => `
         <li>
           <button class="arc-menu__item" type="button" data-group="${group.id}" aria-current="false">
-            <span class="arc-menu__circle" aria-hidden="true"></span>
-            <span class="arc-menu__label">${escapeHtml(group.title)}</span>
+            ${escapeHtml(group.title)}
           </button>
         </li>`)
       .join('');
@@ -99,7 +98,7 @@ export class ArcMenu {
     const visibleHalfArcLength = geometry.radius * Math.asin(Math.min(1, geometry.centerY / geometry.radius));
     const stepsOnShorterSide = Math.ceil(this.#groups.length / 2) - 1;
     const distanceToLastItem = this.#distanceAlongArc(stepsOnShorterSide, sizes);
-    const distanceNeeded = visibleHalfArcLength + sizes.itemSize / 2;
+    const distanceNeeded = visibleHalfArcLength + sizes.itemHeight / 2;
     return Math.max(1, distanceNeeded / distanceToLastItem);
   }
 
@@ -108,19 +107,22 @@ export class ArcMenu {
     const styles = getComputedStyle(this.#navElement);
     const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const remToPixels = (variableName) => parseFloat(styles.getPropertyValue(variableName)) * rootFontSize;
+    const activeScale = parseFloat(styles.getPropertyValue('--arc-active-item-scale'));
     return {
-      itemSize: remToPixels('--arc-item-size'),
-      activeItemSize: remToPixels('--arc-active-item-size'),
+      itemWidth: remToPixels('--arc-item-width'),
+      itemHeight: remToPixels('--arc-item-height'),
+      activeItemWidth: remToPixels('--arc-item-width') * activeScale,
+      activeItemHeight: remToPixels('--arc-item-height') * activeScale,
       gap: remToPixels('--arc-item-gap'),
     };
   }
 
-  #measureArc({ activeItemSize }) {
+  #measureArc({ activeItemWidth }) {
     const width = this.#navElement.clientWidth;
     const height = this.#navElement.clientHeight;
-    const activeRadius = activeItemSize / 2;
-    const smallestBulge = activeRadius + ACTIVE_ITEM_EDGE_MARGIN_IN_PIXELS;
-    const largestBulge = width - activeRadius - ACTIVE_ITEM_EDGE_MARGIN_IN_PIXELS;
+    const activeHalfWidth = activeItemWidth / 2;
+    const smallestBulge = activeHalfWidth + ACTIVE_ITEM_EDGE_MARGIN_IN_PIXELS;
+    const largestBulge = width - activeHalfWidth - ACTIVE_ITEM_EDGE_MARGIN_IN_PIXELS;
     const bulge = Math.min(largestBulge, Math.max(smallestBulge, height * ARC_BULGE_TO_HEIGHT_RATIO));
     const halfChord = height / 2;
     const radius = (bulge ** 2 + halfChord ** 2) / (2 * bulge);
@@ -128,11 +130,11 @@ export class ArcMenu {
   }
 
   /** Distância, medida sobre o arco, entre o centro do assunto ativo e o de outro assunto. */
-  #distanceAlongArc(stepsFromActive, { itemSize, activeItemSize, gap }) {
+  #distanceAlongArc(stepsFromActive, { itemHeight, activeItemHeight, gap }) {
     if (stepsFromActive === 0) return 0;
     const stepCount = Math.abs(stepsFromActive);
-    const firstStep = activeItemSize / 2 + gap + itemSize / 2;
-    const distance = firstStep + (stepCount - 1) * (itemSize + gap);
+    const firstStep = activeItemHeight / 2 + gap + itemHeight / 2;
+    const distance = firstStep + (stepCount - 1) * (itemHeight + gap);
     return Math.sign(stepsFromActive) * distance;
   }
 
@@ -143,10 +145,10 @@ export class ArcMenu {
     };
   }
 
-  #drawTrack(geometry, { activeItemSize }) {
+  #drawTrack(geometry, { activeItemWidth }) {
     const { width, height, radius, bulge } = geometry;
     const arcPath = `M 0 0 A ${radius} ${radius} 0 0 1 0 ${height}`;
-    const connectorStart = bulge + activeItemSize / 2;
+    const connectorStart = bulge + activeItemWidth / 2;
 
     this.#trackElement.setAttribute('viewBox', `0 0 ${width} ${height}`);
     this.#trackElement.innerHTML = `
