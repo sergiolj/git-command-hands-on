@@ -1,22 +1,22 @@
 /*
- * Menu em arco: um arco de circunferência cuja corda é a borda esquerda da tela.
- * Os assuntos ficam sobre o arco; o do meio é o ativo, os das pontas saem da tela.
+ * Menu em arco: um arco de circunferência de raio grande cuja corda é a borda
+ * esquerda da tela. Os assuntos são círculos com o nome dentro; o do meio é o ativo
+ * e os das pontas saem da tela. O fundo é o mesmo da página, para parecer uma área só.
  */
 :root {
-  --arc-menu-width: clamp(15rem, 28vw, 22rem);
-  --arc-item-size: 2.1rem;
-  --arc-active-item-size: 3.6rem;
+  --arc-menu-width: 10.5rem;
+  --arc-item-size: 5.2rem;
+  --arc-active-item-size: 7rem;
+  --arc-item-gap: 0.6rem;
+  --arc-item-font-size: 0.68rem;
+  --arc-active-item-font-size: 0.84rem;
 }
 
 .arc-menu {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100dvh;
+  position: relative;
+  height: 100%;
   overflow: hidden;
-  padding-left: env(safe-area-inset-left, 0px);
-  background: var(--color-surface-sunken);
-  border-right: 1px solid var(--color-line);
+  background: var(--color-page);
 }
 
 .arc-menu__track {
@@ -33,10 +33,6 @@
   stroke-linecap: round;
 }
 
-.arc-menu__track-fill {
-  fill: var(--color-surface);
-}
-
 /* Ligação do assunto central com a lista de comandos à direita. */
 .arc-menu__connector {
   stroke: var(--lane-node);
@@ -50,114 +46,67 @@
   list-style: none;
 }
 
+/* Cada assunto é o próprio círculo, centrado no ponto do arco. */
 .arc-menu__item {
+  --item-size: var(--arc-item-size);
+
   position: absolute;
   left: var(--item-x);
   top: var(--item-y);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0;
-  background: none;
-  border: 0;
-  text-align: left;
-  cursor: pointer;
-  transform: translateY(-50%);
-  transition: left 420ms ease, top 420ms ease;
-}
-
-.arc-menu__circle {
-  flex: none;
   display: grid;
   place-items: center;
-  width: var(--arc-item-size);
-  height: var(--arc-item-size);
-  margin-left: calc(var(--arc-item-size) / -2);
+  width: var(--item-size);
+  height: var(--item-size);
+  margin: calc(var(--item-size) / -2) 0 0 calc(var(--item-size) / -2);
+  padding: 0.45rem;
   font-family: var(--font-display);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  color: var(--color-surface);
-  /* Cor sólida e esmaecida conforme a distância do centro, para o arco não aparecer através do círculo. */
-  background: color-mix(in srgb, var(--lane-node) var(--item-emphasis), var(--color-surface-sunken));
+  font-size: var(--arc-item-font-size);
+  font-weight: 500;
+  line-height: 1.1;
+  text-align: center;
+  hyphens: auto;
+  overflow-wrap: break-word;
+  /* Cores sólidas, esmaecidas conforme a distância do centro (--item-emphasis). */
+  color: color-mix(in srgb, var(--lane-ink) var(--item-emphasis), var(--color-page));
+  background: color-mix(in srgb, var(--lane-fill) var(--item-emphasis), var(--color-page));
+  border: 2px solid color-mix(in srgb, var(--lane-node) var(--item-emphasis), var(--color-page));
   border-radius: 50%;
-  box-shadow: 0 0 0 4px var(--color-surface-sunken);
-  transition: width 420ms ease, height 420ms ease, margin 420ms ease;
+  cursor: pointer;
+  transition:
+    left 420ms ease,
+    top 420ms ease,
+    width 420ms ease,
+    height 420ms ease,
+    margin 420ms ease;
 }
 
-.arc-menu__label {
-  max-width: calc(var(--arc-menu-width) * 0.5 - 1rem);
-  font-size: var(--text-sm);
-  line-height: 1.25;
-  color: var(--color-ink-muted);
-  opacity: var(--item-opacity);
-  transition: opacity 420ms ease;
+.arc-menu__item:hover {
+  border-width: 3px;
 }
 
-.arc-menu__item:hover .arc-menu__label {
-  color: var(--color-ink);
-}
+.arc-menu__item--active {
+  --item-size: var(--arc-active-item-size);
 
-.arc-menu__item--active .arc-menu__circle {
-  --arc-item-size: var(--arc-active-item-size);
-  font-size: var(--text-md);
-  box-shadow: 0 0 0 4px var(--color-surface-sunken), 0 0 0 7px var(--lane-border);
-}
-
-.arc-menu__item--active .arc-menu__label {
-  padding: 0 var(--space-2);
-  background: var(--color-surface-sunken);
-  font-family: var(--font-display);
-  font-size: var(--text-md);
+  font-size: var(--arc-active-item-font-size);
   font-weight: 700;
-  color: var(--color-ink);
+  color: var(--lane-ink);
+  background: var(--lane-border);
+  border: 3px solid var(--lane-node);
+  box-shadow: 0 0 0 4px var(--color-page), 0 0 0 6px var(--lane-border);
 }
 
-.arc-menu__hint {
-  position: absolute;
-  right: var(--space-3);
-  font-size: var(--text-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-ink-muted);
-}
-
-.arc-menu__hint--previous {
-  top: calc(env(safe-area-inset-top, 0px) + var(--space-3));
-}
-
-.arc-menu__hint--previous::before {
-  content: "↑ ";
-}
-
-.arc-menu__hint--next {
-  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--space-3));
-}
-
-.arc-menu__hint--next::before {
-  content: "↓ ";
-}
-
-/* Celular: arco mais estreito, só o assunto ativo mostra o nome. */
+/* Celular: menu mais estreito e círculos menores. */
 @media (max-width: 720px) {
   :root {
-    --arc-menu-width: 7.5rem;
-    --arc-item-size: 1.7rem;
-    --arc-active-item-size: 2.8rem;
+    --arc-menu-width: 6.25rem;
+    --arc-item-size: 3.9rem;
+    --arc-active-item-size: 5rem;
+    --arc-item-gap: 0.4rem;
+    --arc-item-font-size: 0.56rem;
+    --arc-active-item-font-size: 0.64rem;
   }
 
-  .arc-menu__item:not(.arc-menu__item--active) .arc-menu__label,
-  .arc-menu__hint {
-    display: none;
-  }
-
-  .arc-menu__item--active {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .arc-menu__item--active .arc-menu__label {
-    max-width: 5rem;
-    margin-left: calc(var(--arc-active-item-size) / -2);
-    font-size: var(--text-xs);
+  .arc-menu__item {
+    padding: 0.25rem;
   }
 }

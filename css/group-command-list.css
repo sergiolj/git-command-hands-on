@@ -1,8 +1,8 @@
 /* Comandos do assunto que está no centro do arco. */
 .group-command-list {
   display: grid;
-  gap: var(--space-4);
-  padding: var(--space-5);
+  gap: var(--space-3);
+  padding: var(--space-4);
   background: var(--lane-fill);
   border: 1px solid var(--lane-border);
   border-radius: var(--radius-large);
@@ -89,4 +89,26 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+}
+
+/* Celular: duas colunas compactas, para a faixa central não tomar a tela toda. */
+@media (max-width: 720px) {
+  .group-command-list {
+    padding: var(--space-3);
+  }
+
+  .group-command-list__title {
+    font-size: var(--text-lg);
+  }
+
+  .group-command-list__commands {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1);
+  }
+
+  .command-chip {
+    min-height: 2.25rem;
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--text-xs);
+  }
 }

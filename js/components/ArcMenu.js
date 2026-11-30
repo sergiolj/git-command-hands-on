@@ -1,12 +1,10 @@
 import { escapeHtml } from '../utils/html.js';
 
-const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
-const ARC_BULGE_RATIO = 0.42;
-const ITEM_SPACING_IN_REM = 4.4;
-const COMPACT_ITEM_SPACING_IN_REM = 3.4;
-const COMPACT_LAYOUT_QUERY = '(max-width: 720px)';
-const OPACITY_LOSS_PER_STEP = 0.14;
-const MINIMUM_OPACITY = 0.3;
+/** Quanto o arco avança para dentro da tela, em fração da altura do menu. Menor = raio maior. */
+const ARC_BULGE_TO_HEIGHT_RATIO = 0.09;
+const ACTIVE_ITEM_EDGE_MARGIN_IN_PIXELS = 8;
+const EMPHASIS_LOSS_PER_STEP = 0.16;
+const MINIMUM_EMPHASIS = 0.35;
 
 /**
  * Menu de assuntos disposto sobre um arco de circunferência.
@@ -38,8 +36,7 @@ export class ArcMenu {
       .map((group) => `
         <li>
           <button class="arc-menu__item" type="button" data-group="${group.id}" aria-current="false">
-            <span class="arc-menu__circle" aria-hidden="true"></span>
-            <span class="arc-menu__label">${escapeHtml(group.title)}</span>
+            ${escapeHtml(group.title)}
           </button>
         </li>`)
       .join('');
@@ -52,42 +49,58 @@ export class ArcMenu {
   }
 
   #layOutItems() {
-    const geometry = this.#measureArc();
-    this.#drawTrack(geometry);
+    const sizes = this.#readItemSizes();
+    const geometry = this.#measureArc(sizes);
+    this.#drawTrack(geometry, sizes);
 
     const activeIndex = this.#groups.findIndex((group) => group.id === this.#activeGroupId);
-    const angleStep = this.#itemSpacingInPixels() / geometry.radius;
 
     for (const [index, item] of this.#allItems().entries()) {
       const stepsFromActive = index - activeIndex;
-      const point = this.#pointOnArc(geometry, stepsFromActive * angleStep);
+      const angle = this.#distanceAlongArc(stepsFromActive, sizes) / geometry.radius;
+      const point = this.#pointOnArc(geometry, angle);
       const isActive = stepsFromActive === 0;
 
       item.style.setProperty('--item-x', `${point.x}px`);
       item.style.setProperty('--item-y', `${point.y}px`);
-      const opacity = this.#opacityFor(stepsFromActive);
-      item.style.setProperty('--item-opacity', opacity);
-      item.style.setProperty('--item-emphasis', `${Math.round(opacity * 100)}%`);
+      item.style.setProperty('--item-emphasis', `${this.#emphasisFor(stepsFromActive)}%`);
       item.classList.toggle('arc-menu__item--active', isActive);
       item.setAttribute('aria-current', String(isActive));
       item.tabIndex = this.#isInsideMenu(point, geometry) ? 0 : -1;
     }
   }
 
-  #measureArc() {
+  /** Tamanhos definidos no CSS (variáveis em rem), convertidos para pixels. */
+  #readItemSizes() {
+    const styles = getComputedStyle(this.#navElement);
+    const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const remToPixels = (variableName) => parseFloat(styles.getPropertyValue(variableName)) * rootFontSize;
+    return {
+      itemSize: remToPixels('--arc-item-size'),
+      activeItemSize: remToPixels('--arc-active-item-size'),
+      gap: remToPixels('--arc-item-gap'),
+    };
+  }
+
+  #measureArc({ activeItemSize }) {
     const width = this.#navElement.clientWidth;
     const height = this.#navElement.clientHeight;
-    const bulge = width * ARC_BULGE_RATIO;
+    const activeRadius = activeItemSize / 2;
+    const smallestBulge = activeRadius + ACTIVE_ITEM_EDGE_MARGIN_IN_PIXELS;
+    const largestBulge = width - activeRadius - ACTIVE_ITEM_EDGE_MARGIN_IN_PIXELS;
+    const bulge = Math.min(largestBulge, Math.max(smallestBulge, height * ARC_BULGE_TO_HEIGHT_RATIO));
     const halfChord = height / 2;
     const radius = (bulge ** 2 + halfChord ** 2) / (2 * bulge);
-    return {
-      width,
-      height,
-      bulge,
-      radius,
-      centerX: bulge - radius,
-      centerY: halfChord,
-    };
+    return { width, height, bulge, radius, centerX: bulge - radius, centerY: halfChord };
+  }
+
+  /** Distância, medida sobre o arco, entre o centro do assunto ativo e o de outro assunto. */
+  #distanceAlongArc(stepsFromActive, { itemSize, activeItemSize, gap }) {
+    if (stepsFromActive === 0) return 0;
+    const stepCount = Math.abs(stepsFromActive);
+    const firstStep = activeItemSize / 2 + gap + itemSize / 2;
+    const distance = firstStep + (stepCount - 1) * (itemSize + gap);
+    return Math.sign(stepsFromActive) * distance;
   }
 
   #pointOnArc(geometry, angle) {
@@ -97,28 +110,21 @@ export class ArcMenu {
     };
   }
 
-  #drawTrack(geometry) {
+  #drawTrack(geometry, { activeItemSize }) {
     const { width, height, radius, bulge } = geometry;
     const arcPath = `M 0 0 A ${radius} ${radius} 0 0 1 0 ${height}`;
-    const activeGroupAttribute = escapeHtml(this.#activeGroupId);
+    const connectorStart = bulge + activeItemSize / 2;
 
     this.#trackElement.setAttribute('viewBox', `0 0 ${width} ${height}`);
     this.#trackElement.innerHTML = `
-      <path class="arc-menu__track-fill" d="${arcPath} Z"></path>
       <path class="arc-menu__track-path" d="${arcPath}"></path>
-      <line class="arc-menu__connector" data-group="${activeGroupAttribute}"
-            x1="${bulge}" y1="${height / 2}" x2="${width}" y2="${height / 2}"></line>`;
-    this.#trackElement.setAttribute('xmlns', SVG_NAMESPACE);
+      <line class="arc-menu__connector" data-group="${escapeHtml(this.#activeGroupId)}"
+            x1="${connectorStart}" y1="${height / 2}" x2="${width}" y2="${height / 2}"></line>`;
   }
 
-  #itemSpacingInPixels() {
-    const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const isCompact = window.matchMedia(COMPACT_LAYOUT_QUERY).matches;
-    return (isCompact ? COMPACT_ITEM_SPACING_IN_REM : ITEM_SPACING_IN_REM) * rootFontSize;
-  }
-
-  #opacityFor(stepsFromActive) {
-    return Math.max(MINIMUM_OPACITY, 1 - Math.abs(stepsFromActive) * OPACITY_LOSS_PER_STEP);
+  #emphasisFor(stepsFromActive) {
+    const emphasis = Math.max(MINIMUM_EMPHASIS, 1 - Math.abs(stepsFromActive) * EMPHASIS_LOSS_PER_STEP);
+    return Math.round(emphasis * 100);
   }
 
   #isInsideMenu(point, geometry) {

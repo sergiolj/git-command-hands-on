@@ -23,23 +23,19 @@
   <div class="app-shell">
     <nav class="arc-menu" id="arc-menu" aria-label="Assuntos">
       <svg class="arc-menu__track" id="arc-menu-track" aria-hidden="true"></svg>
-      <p class="arc-menu__hint arc-menu__hint--previous" aria-hidden="true">mais assuntos acima</p>
       <ul class="arc-menu__items" id="arc-menu-items"></ul>
-      <p class="arc-menu__hint arc-menu__hint--next" aria-hidden="true">mais assuntos abaixo</p>
     </nav>
 
     <main class="content-column">
-      <header class="page-intro">
-        <div class="page-intro__brand">
+      <div class="content-column__above">
+        <header class="page-intro">
           <span class="page-intro__logo" aria-hidden="true"></span>
-          <span class="page-intro__eyebrow">Guia de Git · rascunho do menu em arco</span>
-        </div>
-        <h1 class="page-intro__title">Roda de Comandos Git</h1>
+          <h1 class="page-intro__title">Roda de Comandos Git</h1>
+        </header>
 
-        <section class="situation-finder" aria-labelledby="situation-finder-title">
-          <h2 class="visually-hidden" id="situation-finder-title">Buscar por situação</h2>
+        <section class="situation-finder" aria-labelledby="situation-search-label">
           <form class="situation-finder__form" id="situation-search-form" role="search">
-            <label class="situation-finder__label" for="situation-search-input">O que aconteceu?</label>
+            <label class="situation-finder__label" id="situation-search-label" for="situation-search-input">O que aconteceu?</label>
             <div class="situation-finder__field">
               <input
                 class="situation-finder__input"
@@ -57,7 +53,7 @@
           </div>
         </section>
         <div class="active-situation" id="active-situation" hidden></div>
-      </header>
+      </div>
 
       <section class="group-command-list" id="group-command-list" aria-live="polite">
         <header class="group-command-list__header" id="group-command-list-header"></header>
@@ -65,7 +61,9 @@
         <ul class="risk-legend" id="risk-legend" aria-label="Legenda de risco"></ul>
       </section>
 
-      <aside class="command-detail" id="command-detail" aria-label="Como usar o comando"></aside>
+      <div class="content-column__below">
+        <aside class="command-detail" id="command-detail" aria-label="Como usar o comando"></aside>
+      </div>
     </main>
   </div>
 
