@@ -16,6 +16,8 @@
   --color-trunk: hsl(10 78% 52%);
   --color-trunk-ink: hsl(0 0% 100%);
   --color-focus: hsl(222 80% 52%);
+  --color-arc-guide: hsl(220 9% 40%);
+  --color-topic-circle-ink: hsl(222 40% 10%);
 
   /* Código */
   --color-code-background: hsl(222 32% 15%);
@@ -79,6 +81,7 @@
     --color-trunk: hsl(12 85% 60%);
     --color-trunk-ink: hsl(222 28% 9%);
     --color-focus: hsl(218 90% 68%);
+    --color-arc-guide: hsl(220 9% 62%);
     --color-code-background: hsl(222 32% 6%);
     --color-code-ink: hsl(210 40% 90%);
     --color-code-comment: hsl(218 14% 58%);
@@ -108,6 +111,7 @@
   --color-trunk: hsl(12 85% 60%);
   --color-trunk-ink: hsl(222 28% 9%);
   --color-focus: hsl(218 90% 68%);
+  --color-arc-guide: hsl(220 9% 62%);
   --color-code-background: hsl(222 32% 6%);
   --color-code-ink: hsl(210 40% 90%);
   --color-code-comment: hsl(218 14% 58%);
@@ -146,3 +150,13 @@
 [data-group="advanced-git"] { --lane-hue: 18; }
 [data-group="large-files-and-filters"] { --lane-hue: 190; }
 [data-group="collaboration-and-cleanup"] { --lane-hue: 268; }
+
+/*
+ * Cor sólida do círculo de cada assunto no menu em arco.
+ * PROVISÓRIA: tons vivos derivados do matiz do assunto, até recebermos os
+ * valores da coleção PANTONE® Nylon Brights TN. Para trocar, basta
+ * substituir --topic-circle de cada assunto por um hexadecimal.
+ */
+[data-group] {
+  --topic-circle: hsl(var(--lane-hue) 88% 62%);
+}

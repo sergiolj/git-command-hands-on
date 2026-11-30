@@ -7,7 +7,7 @@
   --arc-menu-width: 10.5rem;
   --arc-item-size: 5.2rem;
   --arc-active-item-size: 7rem;
-  --arc-item-gap: 0.6rem;
+  --arc-item-gap: 1.2rem;
   --arc-item-font-size: 0.68rem;
   --arc-active-item-font-size: 0.84rem;
 }
@@ -28,14 +28,15 @@
 
 .arc-menu__track-path {
   fill: none;
-  stroke: var(--color-trunk);
+  stroke: var(--color-arc-guide);
   stroke-width: 3;
   stroke-linecap: round;
+  stroke-dasharray: 0.5 8;
 }
 
 /* Ligação do assunto central com a lista de comandos à direita. */
 .arc-menu__connector {
-  stroke: var(--lane-node);
+  stroke: var(--topic-circle);
   stroke-width: 2;
   stroke-dasharray: 4 4;
 }
@@ -66,10 +67,10 @@
   text-align: center;
   hyphens: auto;
   overflow-wrap: break-word;
-  /* Cores sólidas, esmaecidas conforme a distância do centro (--item-emphasis). */
-  color: color-mix(in srgb, var(--lane-ink) var(--item-emphasis), var(--color-page));
-  background: color-mix(in srgb, var(--lane-fill) var(--item-emphasis), var(--color-page));
-  border: 2px solid color-mix(in srgb, var(--lane-node) var(--item-emphasis), var(--color-page));
+  /* Círculo sólido, sem contorno; o ativo se destaca só pelo tamanho. */
+  color: var(--color-topic-circle-ink);
+  background: var(--topic-circle);
+  border: 0;
   border-radius: 50%;
   cursor: pointer;
   transition:
@@ -77,7 +78,8 @@
     top 420ms ease,
     width 420ms ease,
     height 420ms ease,
-    margin 420ms ease;
+    margin 420ms ease,
+    scale 150ms ease;
 }
 
 .arc-menu__item--wrapping {
@@ -85,7 +87,7 @@
 }
 
 .arc-menu__item:hover {
-  border-width: 3px;
+  scale: 1.06;
 }
 
 .arc-menu__item--active {
@@ -93,10 +95,6 @@
 
   font-size: var(--arc-active-item-font-size);
   font-weight: 700;
-  color: var(--lane-ink);
-  background: var(--lane-border);
-  border: 3px solid var(--lane-node);
-  box-shadow: 0 0 0 4px var(--color-page), 0 0 0 6px var(--lane-border);
 }
 
 /* Celular: menu mais estreito e círculos menores. */
@@ -105,7 +103,7 @@
     --arc-menu-width: 6.25rem;
     --arc-item-size: 3.9rem;
     --arc-active-item-size: 5rem;
-    --arc-item-gap: 0.4rem;
+    --arc-item-gap: 0.8rem;
     --arc-item-font-size: 0.56rem;
     --arc-active-item-font-size: 0.64rem;
   }

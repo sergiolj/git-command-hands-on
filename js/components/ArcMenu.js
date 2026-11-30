@@ -3,8 +3,6 @@ import { escapeHtml } from '../utils/html.js';
 /** Quanto o arco avança para dentro da tela, em fração da altura do menu. Menor = raio maior. */
 const ARC_BULGE_TO_HEIGHT_RATIO = 0.09;
 const ACTIVE_ITEM_EDGE_MARGIN_IN_PIXELS = 8;
-const EMPHASIS_LOSS_PER_STEP = 0.16;
-const MINIMUM_EMPHASIS = 0.35;
 
 /**
  * Menu de assuntos disposto sobre um arco de circunferência.
@@ -69,7 +67,6 @@ export class ArcMenu {
 
       item.style.setProperty('--item-x', `${point.x}px`);
       item.style.setProperty('--item-y', `${point.y}px`);
-      item.style.setProperty('--item-emphasis', `${this.#emphasisFor(stepsFromActive)}%`);
       item.classList.toggle('arc-menu__item--active', isActive);
       item.setAttribute('aria-current', String(isActive));
       item.tabIndex = this.#isInsideMenu(point, geometry) ? 0 : -1;
@@ -155,11 +152,6 @@ export class ArcMenu {
       <path class="arc-menu__track-path" d="${arcPath}"></path>
       <line class="arc-menu__connector" data-group="${escapeHtml(this.#activeGroupId)}"
             x1="${connectorStart}" y1="${height / 2}" x2="${width}" y2="${height / 2}"></line>`;
-  }
-
-  #emphasisFor(stepsFromActive) {
-    const emphasis = Math.max(MINIMUM_EMPHASIS, 1 - Math.abs(stepsFromActive) * EMPHASIS_LOSS_PER_STEP);
-    return Math.round(emphasis * 100);
   }
 
   #isInsideMenu(point, geometry) {
