@@ -1,15 +1,17 @@
 /*
  * Menu em arco: um arco de circunferência de raio grande cuja corda é a borda
- * esquerda da tela. Os assuntos são círculos com o nome dentro; o do meio é o ativo
- * e os das pontas saem da tela. O fundo é o mesmo da página, para parecer uma área só.
+ * esquerda da tela. Cada assunto é um círculo em tom pastel sobre o arco, com o
+ * nome numa etiqueta logo abaixo. O do meio é o ativo; os das pontas saem da tela.
+ * O fundo é o mesmo da página, para parecer uma área só.
  */
 :root {
   --arc-menu-width: 10.5rem;
-  --arc-item-size: 5.2rem;
-  --arc-active-item-size: 7rem;
-  --arc-item-gap: 1.2rem;
-  --arc-item-font-size: 0.68rem;
-  --arc-active-item-font-size: 0.84rem;
+  --arc-item-size: 4.2rem;
+  --arc-active-item-size: 5.8rem;
+  /* Espaço entre dois círculos vizinhos; inclui a etiqueta do círculo de cima. */
+  --arc-item-gap: 3.8rem;
+  --arc-label-font-size: 0.72rem;
+  --arc-active-label-font-size: 0.84rem;
 }
 
 .arc-menu {
@@ -36,7 +38,7 @@
 
 /* Ligação do assunto central com a lista de comandos à direita. */
 .arc-menu__connector {
-  stroke: var(--topic-circle);
+  stroke: var(--color-arc-guide);
   stroke-width: 2;
   stroke-dasharray: 4 4;
 }
@@ -47,68 +49,88 @@
   list-style: none;
 }
 
-/* Cada assunto é o próprio círculo, centrado no ponto do arco. */
+/*
+ * O item é ancorado no ponto do arco: o centro do círculo cai exatamente
+ * sobre o ponto, e a etiqueta fica pendurada logo abaixo.
+ */
 .arc-menu__item {
   --item-size: var(--arc-item-size);
 
   position: absolute;
   left: var(--item-x);
   top: var(--item-y);
-  display: grid;
-  place-items: center;
-  width: var(--item-size);
-  height: var(--item-size);
-  margin: calc(var(--item-size) / -2) 0 0 calc(var(--item-size) / -2);
-  padding: 0.45rem;
-  font-family: var(--font-display);
-  font-size: var(--arc-item-font-size);
-  font-weight: 500;
-  line-height: 1.1;
-  text-align: center;
-  hyphens: auto;
-  overflow-wrap: break-word;
-  /* Círculo sólido, sem contorno; o ativo se destaca só pelo tamanho. */
-  color: var(--color-topic-circle-ink);
-  background: var(--topic-circle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  background: none;
   border: 0;
-  border-radius: 50%;
   cursor: pointer;
+  transform: translate(-50%, calc(var(--item-size) / -2));
   transition:
     left 420ms ease,
     top 420ms ease,
-    width 420ms ease,
-    height 420ms ease,
-    margin 420ms ease,
-    scale 150ms ease;
+    transform 420ms ease;
 }
 
 .arc-menu__item--wrapping {
   transition: none;
 }
 
-.arc-menu__item:hover {
+/* Círculo sólido em tom pastel, sem contorno. */
+.arc-menu__circle {
+  flex: none;
+  width: var(--item-size);
+  height: var(--item-size);
+  background: var(--topic-circle);
+  border-radius: 50%;
+  transition:
+    width 420ms ease,
+    height 420ms ease,
+    scale 150ms ease;
+}
+
+.arc-menu__item:hover .arc-menu__circle {
   scale: 1.06;
+}
+
+/* Etiqueta com o nome: retângulo de cantos médios, num tom mais claro que o círculo. */
+.arc-menu__label {
+  max-width: calc(var(--arc-menu-width) - 1.5rem);
+  padding: 0.2rem 0.5rem;
+  font-family: var(--font-display);
+  font-size: var(--arc-label-font-size);
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--color-ink);
+  background: var(--topic-label);
+  border-radius: var(--radius-medium);
 }
 
 .arc-menu__item--active {
   --item-size: var(--arc-active-item-size);
+}
 
-  font-size: var(--arc-active-item-font-size);
+.arc-menu__item--active .arc-menu__label {
+  font-size: var(--arc-active-label-font-size);
   font-weight: 700;
 }
 
-/* Celular: menu mais estreito e círculos menores. */
+/* Celular: menu mais estreito, círculos e etiquetas menores. */
 @media (max-width: 720px) {
   :root {
     --arc-menu-width: 6.25rem;
-    --arc-item-size: 3.9rem;
-    --arc-active-item-size: 5rem;
-    --arc-item-gap: 0.8rem;
-    --arc-item-font-size: 0.56rem;
-    --arc-active-item-font-size: 0.64rem;
+    --arc-item-size: 3rem;
+    --arc-active-item-size: 4rem;
+    --arc-item-gap: 3rem;
+    --arc-label-font-size: 0.58rem;
+    --arc-active-label-font-size: 0.64rem;
   }
 
-  .arc-menu__item {
-    padding: 0.25rem;
+  .arc-menu__label {
+    padding: 0.15rem 0.3rem;
+    border-radius: var(--radius-small);
   }
 }

@@ -37,7 +37,8 @@ export class ArcMenu {
       .map((group) => `
         <li>
           <button class="arc-menu__item" type="button" data-group="${group.id}" aria-current="false">
-            ${escapeHtml(group.title)}
+            <span class="arc-menu__circle" aria-hidden="true"></span>
+            <span class="arc-menu__label">${escapeHtml(group.title)}</span>
           </button>
         </li>`)
       .join('');

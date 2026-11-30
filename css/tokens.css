@@ -17,7 +17,6 @@
   --color-trunk-ink: hsl(0 0% 100%);
   --color-focus: hsl(222 80% 52%);
   --color-arc-guide: hsl(220 9% 40%);
-  --color-topic-circle-ink: hsl(222 40% 10%);
 
   /* Código */
   --color-code-background: hsl(222 32% 15%);
@@ -38,6 +37,12 @@
   --lane-border-lightness: 80%;
   --lane-node-lightness: 48%;
   --lane-ink-lightness: 26%;
+
+  /* Tons pastel do menu em arco */
+  --topic-circle-saturation: 70%;
+  --topic-circle-lightness: 80%;
+  --topic-label-saturation: 75%;
+  --topic-label-lightness: 93%;
 
   /* Tipografia */
   --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
@@ -96,6 +101,14 @@
     --lane-border-lightness: 32%;
     --lane-node-lightness: 62%;
     --lane-ink-lightness: 86%;
+  --topic-circle-saturation: 45%;
+  --topic-circle-lightness: 72%;
+  --topic-label-saturation: 25%;
+  --topic-label-lightness: 22%;
+    --topic-circle-saturation: 45%;
+    --topic-circle-lightness: 72%;
+    --topic-label-saturation: 25%;
+    --topic-label-lightness: 22%;
     --shadow-raised: 0 1px 2px hsl(0 0% 0% / 0.3), 0 8px 24px hsl(0 0% 0% / 0.35);
     color-scheme: dark;
   }
@@ -152,11 +165,10 @@
 [data-group="collaboration-and-cleanup"] { --lane-hue: 268; }
 
 /*
- * Cor sólida do círculo de cada assunto no menu em arco.
- * PROVISÓRIA: tons vivos derivados do matiz do assunto, até recebermos os
- * valores da coleção PANTONE® Nylon Brights TN. Para trocar, basta
- * substituir --topic-circle de cada assunto por um hexadecimal.
+ * Cores do menu em arco, em tons pastel derivados do matiz de cada assunto:
+ * --topic-circle para o círculo e --topic-label, mais clara, para a etiqueta do nome.
  */
 [data-group] {
-  --topic-circle: hsl(var(--lane-hue) 88% 62%);
+  --topic-circle: hsl(var(--lane-hue) var(--topic-circle-saturation) var(--topic-circle-lightness));
+  --topic-label: hsl(var(--lane-hue) var(--topic-label-saturation) var(--topic-label-lightness));
 }
