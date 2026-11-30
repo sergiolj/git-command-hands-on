@@ -80,6 +80,10 @@
     margin 420ms ease;
 }
 
+.arc-menu__item--wrapping {
+  transition: none;
+}
+
 .arc-menu__item:hover {
   border-width: 3px;
 }

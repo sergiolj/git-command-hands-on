@@ -10,6 +10,8 @@ const MINIMUM_EMPHASIS = 0.35;
  * Menu de assuntos disposto sobre um arco de circunferência.
  * A corda do arco é a borda esquerda do menu (do canto superior ao inferior);
  * o assunto ativo fica no ponto mais à direita do arco, no meio da altura.
+ * O menu é contínuo, como uma roda: os assuntos que saem por uma ponta
+ * do arco voltam pela outra, então o arco nunca fica vazio.
  */
 export class ArcMenu {
   #navElement;
@@ -18,6 +20,7 @@ export class ArcMenu {
   #groups;
   #activeGroupId;
   #onGroupSelected;
+  #previousStepsByGroupId = new Map();
 
   constructor({ navElement, trackElement, listElement }, groups, { onGroupSelected }) {
     this.#navElement = navElement;
@@ -54,12 +57,15 @@ export class ArcMenu {
     this.#drawTrack(geometry, sizes);
 
     const activeIndex = this.#groups.findIndex((group) => group.id === this.#activeGroupId);
+    const spacingScale = this.#spacingScaleToFillArc(geometry, sizes);
 
     for (const [index, item] of this.#allItems().entries()) {
-      const stepsFromActive = index - activeIndex;
-      const angle = this.#distanceAlongArc(stepsFromActive, sizes) / geometry.radius;
-      const point = this.#pointOnArc(geometry, angle);
+      const stepsFromActive = this.#wrappedStepsFromActive(index, activeIndex);
+      const distance = this.#distanceAlongArc(stepsFromActive, sizes) * spacingScale;
+      const point = this.#pointOnArc(geometry, distance / geometry.radius);
       const isActive = stepsFromActive === 0;
+
+      item.classList.toggle('arc-menu__item--wrapping', this.#isWrappingAround(item.dataset.group, stepsFromActive));
 
       item.style.setProperty('--item-x', `${point.x}px`);
       item.style.setProperty('--item-y', `${point.y}px`);
@@ -68,6 +74,35 @@ export class ArcMenu {
       item.setAttribute('aria-current', String(isActive));
       item.tabIndex = this.#isInsideMenu(point, geometry) ? 0 : -1;
     }
+  }
+
+  /**
+   * Passos entre um assunto e o ativo, dando a volta na roda:
+   * metade dos assuntos fica acima do ativo e a outra metade abaixo.
+   */
+  #wrappedStepsFromActive(index, activeIndex) {
+    const groupCount = this.#groups.length;
+    const forwardSteps = (((index - activeIndex) % groupCount) + groupCount) % groupCount;
+    return forwardSteps > groupCount / 2 ? forwardSteps - groupCount : forwardSteps;
+  }
+
+  /** Um assunto que passou de uma ponta para a outra muda de lugar sem animação. */
+  #isWrappingAround(groupId, stepsFromActive) {
+    const previousSteps = this.#previousStepsByGroupId.get(groupId);
+    this.#previousStepsByGroupId.set(groupId, stepsFromActive);
+    return previousSteps !== undefined && Math.abs(stepsFromActive - previousSteps) > this.#groups.length / 2;
+  }
+
+  /**
+   * Em telas muito altas, os assuntos não bastariam para cobrir o arco visível.
+   * Nesse caso o espaçamento aumenta até o último assunto de cada lado sair da tela.
+   */
+  #spacingScaleToFillArc(geometry, sizes) {
+    const visibleHalfArcLength = geometry.radius * Math.asin(Math.min(1, geometry.centerY / geometry.radius));
+    const stepsOnShorterSide = Math.ceil(this.#groups.length / 2) - 1;
+    const distanceToLastItem = this.#distanceAlongArc(stepsOnShorterSide, sizes);
+    const distanceNeeded = visibleHalfArcLength + sizes.itemSize / 2;
+    return Math.max(1, distanceNeeded / distanceToLastItem);
   }
 
   /** Tamanhos definidos no CSS (variáveis em rem), convertidos para pixels. */
